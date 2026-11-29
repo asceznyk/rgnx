@@ -24,4 +24,6 @@ typedef struct stat rgx_file_info_t;
 
 #define rgx_fd_info(fd, sb) fstat(fd, sb)
 
+ssize_t rgx_read_file(rgx_file_t *file, u_char *buf, size_t size, off_t offset);
+
 #endif

@@ -57,7 +57,6 @@ typedef struct rgx_conf_root_s {
 typedef struct {
   rgx_file_t file;
   rgx_buf_t *buffer;
-  rgx_buf_t *dump;
   rgx_uint_t line;
 } rgx_conf_file_t;
 
