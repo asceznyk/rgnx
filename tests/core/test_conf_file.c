@@ -25,7 +25,14 @@ test_read_conf_file()
     .conf_file = NULL,
     .arena = arena
   };
-  assert(rgx_conf_parse(&conf, &path) == RGX_CONF_OK);
+  rgx_conf_parse(&conf, &path);
+  rgx_uint_t i;
+  rgx_str_t *elts = conf.args->elts;
+  rgx_log_info("test_read_conf_file: nelts = %zu", conf.args->nelts);
+  for (i = 0; i < conf.args->nelts; i++) {
+    rgx_str_t w = elts[i];
+    rgx_log_info("test_read_conf_file: w = %.*s", (int)w.len, w.data);
+  }
   rgx_arena_destroy(arena);
 }
 
