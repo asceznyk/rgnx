@@ -7,15 +7,15 @@ rgx_conf_read_token(rgx_conf_t *conf)
 {
   u_char *start, ch, *src, *dst;
   off_t file_size;
-  rgx_uint_t found, need_space, last_space, sharp_comment, variable;
+  rgx_uint_t found, expected_space, prev_was_space, sharp_comment, variable;
   rgx_uint_t quoted, s_quoted, d_quoted, start_line;
   rgx_buf_t *buf;
   rgx_str_t *word;
   size_t len;
   ssize_t n, size;
   found = 0;
-  need_space = 0;
-  last_space = 1;
+  expected_space = 0;
+  prev_was_space = 1;
   sharp_comment = 0;
   variable = 0;
   quoted = 0;
@@ -29,7 +29,7 @@ rgx_conf_read_token(rgx_conf_t *conf)
   for (;;) {
     if (buf->pos >= buf->last) {
       if (conf->conf_file->file.offset >= file_size) {
-        if (conf->args->nelts > 0 || !last_space) {
+        if (conf->args->nelts > 0 || !prev_was_space) {
           if (conf->conf_file->file.fd == RGX_INVALID_FILE) {
             rgx_log_error(
               "rgx_conf_read_token: unexpected end of argument! missing \";\""
@@ -46,15 +46,14 @@ rgx_conf_read_token(rgx_conf_t *conf)
       len = buf->pos - start;
       if (len == RGX_CONF_BUFFER) {
         conf->conf_file->line = start_line;
-        if (s_quoted)
-          ch = '\'';
-        else if (d_quoted)
-          ch = '"';
-        rgx_log_error("rgx_conf_read_token: paramter too long!");
+        rgx_log_error(
+          "rgx_conf_read_token: argument too long \"%*s\"!",
+          start
+        );
         return RGX_ERROR;
       }
       if (len)
-        rgx_memcpy(buf->start, start, len);
+        rgx_memmove(buf->start, start, len);
       size = (ssize_t) (file_size - conf->conf_file->file.offset);
       if (size > buf->end - (buf->start + len))
         size = buf->end - (buf->start + len);
@@ -84,10 +83,10 @@ rgx_conf_read_token(rgx_conf_t *conf)
       quoted = 0;
       continue;
     }
-    if (need_space) {
+    if (expected_space) {
       if (ch == ' ' || ch == CR || ch == LF || ch == '\t') {
-        last_space = 1;
-        need_space = 0;
+        prev_was_space = 1;
+        expected_space = 0;
         continue;
       }
       if (ch == ';')
@@ -95,14 +94,14 @@ rgx_conf_read_token(rgx_conf_t *conf)
       if (ch == '{')
         return RGX_CONF_BLOCK_START;
       if (ch == ')') {
-        last_space = 1;
-        need_space = 0;
+        prev_was_space = 1;
+        expected_space = 0;
       } else {
         rgx_log_error("rgx_conf_read_token: unexpected \"%c\"", ch);
         return RGX_ERROR;
       }
     }
-    if (last_space) {
+    if (prev_was_space) {
       start = buf->pos - 1;
       start_line = conf->conf_file->line;
       if (ch == ' ' || ch == CR || ch == LF || ch == '\t')
@@ -128,24 +127,24 @@ rgx_conf_read_token(rgx_conf_t *conf)
           continue;
         case '\\':
           quoted = 1;
-          last_space = 0;
+          prev_was_space = 0;
           continue;
         case '"':
           start++;
           d_quoted = 1;
-          last_space = 0;
+          prev_was_space = 0;
           continue;
         case '\'':
           start++;
           s_quoted = 1;
-          last_space = 0;
+          prev_was_space = 0;
           continue;
         case '$':
           variable = 1;
-          last_space = 0;
+          prev_was_space = 0;
           continue;
         default:
-          last_space = 0;
+          prev_was_space = 0;
       }
     } else {
       if (ch == '{' && variable)
@@ -162,20 +161,20 @@ rgx_conf_read_token(rgx_conf_t *conf)
       if (d_quoted) {
         if (ch == '"') {
           d_quoted = 0;
-          need_space = 1;
+          expected_space = 1;
           found = 1;
         }
       } else if (s_quoted) {
         if (ch == '\'') {
           s_quoted = 0;
-          need_space = 1;
+          expected_space = 1;
           found = 1;
         }
       } else if (
         ch == ' ' || ch == CR || ch == LF ||
         ch == '\t' || ch == ';' || ch == '{'
       ) {
-        last_space = 1;
+        prev_was_space = 1;
         found = 1;
       }
       if (found) {
@@ -225,11 +224,11 @@ rgx_conf_read_token(rgx_conf_t *conf)
         }
         *dst = '\0';
         word->len = len;
+        found = 0;
         if (ch == ';')
           return RGX_OK;
         if (ch == '{')
           return RGX_CONF_BLOCK_START;
-        found = 0;
       }
     }
   }
@@ -278,7 +277,31 @@ rgx_conf_parse(rgx_conf_t *conf, rgx_str_t *filename)
   } else {
     type = parse_param;
   }
-  rc = rgx_conf_read_token(conf); //TODO write config dispatch
+  for (;;) {
+    rc = rgx_conf_read_token(conf);
+    if (rc == RGX_ERROR)
+      goto done;
+    if (rc == RGX_CONF_BLOCK_START) {
+      if (type == parse_param) {
+        rgx_log_error("rgx_conf_parse: block directives are not allowed!");
+        goto failed;
+      }
+    }
+    if (rc == RGX_CONF_BLOCK_DONE) {
+      if (type != parse_block) {
+        rgx_log_error("rgx_conf_parse: unexpected \"}\"");
+        goto failed;
+      }
+      goto done;
+    }
+    if (rc == RGX_CONF_FILE_DONE) {
+      if (type == parse_block) {
+        rgx_log_error("rgx_conf_parse: unexpected EOF.. expected \"}\"");
+        goto failed;
+      }
+      goto done;
+    } //TODO config dispatch!
+  }
 failed:
   rc = RGX_ERROR;
 done:

@@ -15,6 +15,7 @@ typedef struct {
 #define rgx_memset(buf, c, n) (void) memset(buf, c, n)
 #define rgx_memcpy(dst, src, n) (void) memcpy(dst, src, n)
 #define rgx_cpymem(dst, src, n) (((u_char *)memcpy(dst, src, n)) + (n))
+#define rgx_memmove(dst, src, n) (void) memmove(dst, src, n)
 
 rgx_str_t rgx_str_dup(rgx_arena_t *arena, rgx_str_t src);
 rgx_int_t rgx_atoi(u_char *line, size_t n);
