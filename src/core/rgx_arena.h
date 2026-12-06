@@ -23,7 +23,7 @@ typedef struct rgx_arena {
   rgx_direct_t *mdirect;
 } rgx_arena_t;
 
-rgx_arena_t *rgx_arena_init(size_t block_size);
+rgx_arena_t *rgx_arena_create(size_t block_size);
 u_char *rgx_arena_alloc(rgx_arena_t *arena, size_t size);
 void rgx_arena_destroy(rgx_arena_t *arena);
 

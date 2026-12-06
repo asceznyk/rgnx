@@ -4,6 +4,7 @@
 #include <rgx_core.h>
 
 typedef struct rgx_cycle_s {
+  void **conf_ctx;
   rgx_arena_t *arena;
   rgx_array_t listening;
   rgx_connection_t *connections;

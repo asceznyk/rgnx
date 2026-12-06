@@ -8,7 +8,7 @@
 static void
 test_init(void)
 {
-  rgx_arena_t *arena = rgx_arena_init(RGX_ARENA_BLOCK_SIZE);
+  rgx_arena_t *arena = rgx_arena_create(RGX_ARENA_BLOCK_SIZE);
   assert(arena != NULL);
   assert(arena->active != NULL);
   assert(arena->active->size == RGX_ARENA_BLOCK_SIZE);
@@ -21,7 +21,7 @@ test_init(void)
 static void
 test_basic_allocation(void)
 {
-  rgx_arena_t *arena = rgx_arena_init(RGX_ARENA_BLOCK_SIZE);
+  rgx_arena_t *arena = rgx_arena_create(RGX_ARENA_BLOCK_SIZE);
   assert(arena != NULL);
   u_char *a = rgx_arena_alloc(arena, 32);
   u_char *b = rgx_arena_alloc(arena, 64);
@@ -39,7 +39,7 @@ test_basic_allocation(void)
 static void
 test_alignment(void)
 {
-  rgx_arena_t *arena = rgx_arena_init(RGX_ARENA_BLOCK_SIZE);
+  rgx_arena_t *arena = rgx_arena_create(RGX_ARENA_BLOCK_SIZE);
   assert(arena != NULL);
   for (size_t i = 0; i < 16; i++) {
     u_char *ptr = rgx_arena_alloc(arena, i + 1);
@@ -53,7 +53,7 @@ test_alignment(void)
 static void
 test_chunk_growth(void)
 {
-  rgx_arena_t *arena = rgx_arena_init(128);
+  rgx_arena_t *arena = rgx_arena_create(128);
   assert(arena != NULL);
   size_t initial_chunks = 0;
   for (rgx_chunk_t *chunk = arena->active; chunk != NULL; chunk = chunk->next) initial_chunks++;
@@ -72,7 +72,7 @@ test_chunk_growth(void)
 static void
 test_direct_allocation(void)
 {
-  rgx_arena_t *arena = rgx_arena_init(RGX_ARENA_BLOCK_SIZE);
+  rgx_arena_t *arena = rgx_arena_create(RGX_ARENA_BLOCK_SIZE);
   assert(arena != NULL);
   size_t size = RGX_ARENA_BLOCK_SIZE * 2;
   u_char *ptr = rgx_arena_alloc(arena, size);
@@ -87,7 +87,7 @@ test_direct_allocation(void)
 static void
 test_multiple_directs(void)
 {
-  rgx_arena_t *arena = rgx_arena_init(RGX_ARENA_BLOCK_SIZE);
+  rgx_arena_t *arena = rgx_arena_create(RGX_ARENA_BLOCK_SIZE);
   assert(arena != NULL);
   size_t size = RGX_ARENA_BLOCK_SIZE * 2;
   u_char *a = rgx_arena_alloc(arena, size);
@@ -108,7 +108,7 @@ test_multiple_directs(void)
 static void
 test_chunk_metadata(void)
 {
-  rgx_arena_t *arena = rgx_arena_init(128);
+  rgx_arena_t *arena = rgx_arena_create(128);
   assert(arena != NULL);
   rgx_chunk_t *initial = arena->active;
   assert(initial != NULL);
@@ -123,7 +123,7 @@ test_chunk_metadata(void)
 static void
 test_allocation_no_overwrite(void)
 {
-  rgx_arena_t *arena = rgx_arena_init(256);
+  rgx_arena_t *arena = rgx_arena_create(256);
   assert(arena != NULL);
   u_char *a = rgx_arena_alloc(arena, 32);
   u_char *b = rgx_arena_alloc(arena, 64);
@@ -148,7 +148,7 @@ test_allocation_no_overwrite(void)
 static void
 test_chunk_growth_no_overwrite(void)
 {
-  rgx_arena_t *arena = rgx_arena_init(128);
+  rgx_arena_t *arena = rgx_arena_create(128);
   assert(arena != NULL);
   u_char *a = rgx_arena_alloc(arena, 64);
   u_char *b = rgx_arena_alloc(arena, 64);
@@ -171,7 +171,7 @@ test_chunk_growth_no_overwrite(void)
 static void
 test_direct_allocation_no_overwrite(void)
 {
-  rgx_arena_t *arena = rgx_arena_init(128);
+  rgx_arena_t *arena = rgx_arena_create(128);
   assert(arena != NULL);
   size_t size = 256;
   u_char *a = rgx_arena_alloc(arena, size);

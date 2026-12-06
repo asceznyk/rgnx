@@ -99,6 +99,9 @@ main(int argc, char *argv[])
     return 0;
   }
   rgx_memzero(&init_cycle, sizeof(rgx_cycle_t));
+  init_cycle.arena = rgx_arena_create(1024);
+  if (init_cycle.arena == NULL)
+    return 1;
   if (rgx_conf_file) {
     init_cycle.conf_file.len = rgx_strlen(rgx_conf_file);
     init_cycle.conf_file.data = rgx_conf_file;

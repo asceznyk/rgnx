@@ -6,7 +6,7 @@
 static void
 test_array_create(void)
 {
-  rgx_arena_t *arena = rgx_arena_init(RGX_ARENA_BLOCK_SIZE);
+  rgx_arena_t *arena = rgx_arena_create(RGX_ARENA_BLOCK_SIZE);
   assert(arena != NULL);
   rgx_array_t *array = rgx_array_create(arena, 4, sizeof(rgx_uint_t));
   assert(array != NULL);
@@ -22,7 +22,7 @@ test_array_create(void)
 static void
 test_array_push_single(void)
 {
-  rgx_arena_t *arena = rgx_arena_init(RGX_ARENA_BLOCK_SIZE);
+  rgx_arena_t *arena = rgx_arena_create(RGX_ARENA_BLOCK_SIZE);
   assert(arena != NULL);
   rgx_array_t *array = rgx_array_create(arena, 4, sizeof(rgx_uint_t));
   assert(array != NULL);
@@ -39,7 +39,7 @@ test_array_push_single(void)
 static void
 test_array_push_to_capacity(void)
 {
-  rgx_arena_t *arena = rgx_arena_init(RGX_ARENA_BLOCK_SIZE);
+  rgx_arena_t *arena = rgx_arena_create(RGX_ARENA_BLOCK_SIZE);
   assert(arena != NULL);
   rgx_array_t *array = rgx_array_create(arena, 4, sizeof(rgx_uint_t));
   assert(array != NULL);
@@ -60,7 +60,7 @@ test_array_push_to_capacity(void)
 static void
 test_array_push_grow(void)
 {
-  rgx_arena_t *arena = rgx_arena_init(RGX_ARENA_BLOCK_SIZE);
+  rgx_arena_t *arena = rgx_arena_create(RGX_ARENA_BLOCK_SIZE);
   assert(arena != NULL);
   rgx_array_t *array = rgx_array_create(arena, 2, sizeof(rgx_uint_t));
   assert(array != NULL);
@@ -86,7 +86,7 @@ test_array_push_grow(void)
 static void
 test_array_push_multiple_growths(void)
 {
-  rgx_arena_t *arena = rgx_arena_init(RGX_ARENA_BLOCK_SIZE);
+  rgx_arena_t *arena = rgx_arena_create(RGX_ARENA_BLOCK_SIZE);
   assert(arena != NULL);
   rgx_array_t *array = rgx_array_create(arena, 2, sizeof(rgx_uint_t));
   assert(array != NULL);
@@ -108,7 +108,7 @@ test_array_push_multiple_growths(void)
 static void
 test_array_push_n_batch(void)
 {
-  rgx_arena_t *arena = rgx_arena_init(RGX_ARENA_BLOCK_SIZE);
+  rgx_arena_t *arena = rgx_arena_create(RGX_ARENA_BLOCK_SIZE);
   assert(arena != NULL);
   rgx_array_t *array = rgx_array_create(arena, 8, sizeof(rgx_uint_t));
   assert(array != NULL);
@@ -129,7 +129,7 @@ test_array_push_n_batch(void)
 static void
 test_array_push_n_after_existing_elements(void)
 {
-  rgx_arena_t *arena = rgx_arena_init(RGX_ARENA_BLOCK_SIZE);
+  rgx_arena_t *arena = rgx_arena_create(RGX_ARENA_BLOCK_SIZE);
   assert(arena != NULL);
   rgx_array_t *array = rgx_array_create(arena, 8, sizeof(rgx_uint_t));
   assert(array != NULL);
@@ -154,7 +154,7 @@ test_array_push_n_after_existing_elements(void)
 static void
 test_array_push_n_grow(void)
 {
-  rgx_arena_t *arena = rgx_arena_init(RGX_ARENA_BLOCK_SIZE);
+  rgx_arena_t *arena = rgx_arena_create(RGX_ARENA_BLOCK_SIZE);
   assert(arena != NULL);
   rgx_array_t *array = rgx_array_create(arena, 2, sizeof(rgx_uint_t));
   assert(array != NULL);
@@ -180,7 +180,7 @@ test_array_push_n_grow(void)
 static void
 test_array_push_n_larger_than_initial_capacity(void)
 {
-  rgx_arena_t *arena = rgx_arena_init(RGX_ARENA_BLOCK_SIZE);
+  rgx_arena_t *arena = rgx_arena_create(RGX_ARENA_BLOCK_SIZE);
   assert(arena != NULL);
   rgx_array_t *array = rgx_array_create(arena, 2, sizeof(rgx_uint_t));
   assert(array != NULL);

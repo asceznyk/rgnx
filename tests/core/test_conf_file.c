@@ -3,24 +3,36 @@
 static void
 test_read_conf_file()
 {
-  rgx_arena_t *arena = rgx_arena_init(RGX_ARENA_BLOCK_SIZE);
-  assert(arena != NULL);
-  const char *cpath = "/home/asceznyk/programming/misc/mock_proxy/test.conf";
+  char cpath[] = "/tmp/rgnx-test-XXXXXX";
+  int fd = mkstemp(cpath);
+  assert(fd != -1);
+  const char *content =
+    "worker_processes 4;\n"
+    "events {\n"
+    "  worker_connections 1024;\n"
+    "}\n"
+    "http {\n"
+    "  server {\n"
+    "    listen 6969;\n"
+    "    location / {\n"
+    "      root /var/www/html;\n"
+    "    }\n"
+    "  }\n"
+    "}\n";
+  size_t len = strlen(content);
+  ssize_t written = write(fd, content, len);
+  assert(written == (ssize_t) len);
+  assert(close(fd) == 0);
   rgx_str_t path = {
     .data = (u_char *) cpath,
     .len = rgx_strlen(cpath)
   };
-  rgx_conf_root_t *root = (void *) rgx_arena_alloc(
-    arena,
-    sizeof(rgx_conf_root_t)
-  );
-  assert(root != NULL);
+  rgx_arena_t *arena = rgx_arena_create(RGX_ARENA_BLOCK_SIZE);
+  assert(arena != NULL);
   rgx_array_t *args = rgx_array_create(arena, 10, sizeof(rgx_str_t));
   assert(args != NULL);
   rgx_conf_t conf = {
-    .ctx = RGX_CONF_CTX_MAIN,
-    .cptr = root,
-    .root = root,
+    .ctx = NULL,
     .args = args,
     .conf_file = NULL,
     .arena = arena
@@ -31,8 +43,9 @@ test_read_conf_file()
   rgx_log_info("test_read_conf_file: nelts = %zu", conf.args->nelts);
   for (i = 0; i < conf.args->nelts; i++) {
     rgx_str_t w = elts[i];
-    rgx_log_info("test_read_conf_file: w = %.*s", (int)w.len, w.data);
+    rgx_log_info("test_read_conf_file: w = %.*s", (int) w.len, w.data);
   }
+  unlink(cpath);
   rgx_arena_destroy(arena);
 }
 

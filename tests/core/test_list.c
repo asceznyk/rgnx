@@ -7,7 +7,7 @@
 static void
 test_list_create(void)
 {
-  rgx_arena_t *arena = rgx_arena_init(RGX_ARENA_BLOCK_SIZE);
+  rgx_arena_t *arena = rgx_arena_create(RGX_ARENA_BLOCK_SIZE);
   assert(arena != NULL);
   rgx_list_t *list = rgx_list_create(arena, 4, sizeof(rgx_uint_t));
   assert(list != NULL);
@@ -25,7 +25,7 @@ test_list_create(void)
 static void
 test_list_push_single(void)
 {
-  rgx_arena_t *arena = rgx_arena_init(RGX_ARENA_BLOCK_SIZE);
+  rgx_arena_t *arena = rgx_arena_create(RGX_ARENA_BLOCK_SIZE);
   assert(arena != NULL);
   rgx_list_t *list = rgx_list_create(arena, 4, sizeof(rgx_uint_t));
   assert(list != NULL);
@@ -42,7 +42,7 @@ test_list_push_single(void)
 static void
 test_list_push_to_capacity(void)
 {
-  rgx_arena_t *arena = rgx_arena_init(RGX_ARENA_BLOCK_SIZE);
+  rgx_arena_t *arena = rgx_arena_create(RGX_ARENA_BLOCK_SIZE);
   assert(arena != NULL);
   rgx_list_t *list = rgx_list_create(arena, 4, sizeof(rgx_uint_t));
   assert(list != NULL);
@@ -64,7 +64,7 @@ test_list_push_to_capacity(void)
 static void
 test_list_push_grow(void)
 {
-  rgx_arena_t *arena = rgx_arena_init(RGX_ARENA_BLOCK_SIZE);
+  rgx_arena_t *arena = rgx_arena_create(RGX_ARENA_BLOCK_SIZE);
   assert(arena != NULL);
   rgx_list_t *list = rgx_list_create(arena, 2, sizeof(rgx_uint_t));
   assert(list != NULL);
@@ -92,7 +92,7 @@ test_list_push_grow(void)
 static void
 test_list_push_multiple_parts(void)
 {
-  rgx_arena_t *arena = rgx_arena_init(RGX_ARENA_BLOCK_SIZE);
+  rgx_arena_t *arena = rgx_arena_create(RGX_ARENA_BLOCK_SIZE);
   assert(arena != NULL);
   rgx_list_t *list = rgx_list_create(arena, 2, sizeof(rgx_uint_t));
   assert(list != NULL);
@@ -130,7 +130,7 @@ test_list_push_struct_elements(void)
     rgx_uint_t id;
     rgx_uint_t value;
   } test_element_t;
-  rgx_arena_t *arena = rgx_arena_init(RGX_ARENA_BLOCK_SIZE);
+  rgx_arena_t *arena = rgx_arena_create(RGX_ARENA_BLOCK_SIZE);
   assert(arena != NULL);
   rgx_list_t *list = rgx_list_create(arena, 2, sizeof(test_element_t));
   assert(list != NULL);

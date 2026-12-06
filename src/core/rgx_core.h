@@ -15,6 +15,8 @@
 #include <sys/stat.h>
 
 typedef struct rgx_conf_s rgx_conf_t;
+typedef struct rgx_module_s rgx_module_t;
+typedef struct rgx_command_s rgx_command_t;
 typedef struct rgx_file_s rgx_file_t;
 typedef struct rgx_event_s rgx_event_t;
 typedef struct rgx_connection_s rgx_connection_t;

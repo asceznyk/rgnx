@@ -4,16 +4,16 @@ static rgx_int_t rgx_arena_add_chunk(rgx_arena_t *arena);
 static rgx_int_t rgx_arena_add_direct(rgx_arena_t *arena, size_t size);
 
 rgx_arena_t *
-rgx_arena_init(size_t block_size)
+rgx_arena_create(size_t block_size)
 {
   rgx_arena_t *arena = rgx_malloc(sizeof(*arena));
   if (!arena) {
-    rgx_log_error("rgx_arena_init: rgx_memalign(arena) FAILED");
+    rgx_log_error("rgx_arena_create: rgx_memalign(arena) FAILED");
     return NULL;
   }
   rgx_chunk_t *chunk = rgx_malloc(sizeof(*chunk));
   if (!chunk) {
-    rgx_log_error("rgx_arena_init: rgx_malloc(sizeof(*chunk)) FAILED");
+    rgx_log_error("rgx_arena_create: rgx_malloc(sizeof(*chunk)) FAILED");
     rgx_free(arena);
     return NULL;
   }
@@ -21,7 +21,7 @@ rgx_arena_init(size_t block_size)
   chunk->used = 0;
   chunk->start = rgx_malloc(block_size);
   if (!chunk->start) {
-    rgx_log_error("rgx_arena_init: rgx_malloc(block_size) FAILED");
+    rgx_log_error("rgx_arena_create: rgx_malloc(block_size) FAILED");
     rgx_free(chunk);
     rgx_free(arena);
     return NULL;

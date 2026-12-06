@@ -47,8 +47,8 @@ rgx_conf_read_token(rgx_conf_t *conf)
       if (len == RGX_CONF_BUFFER) {
         conf->conf_file->line = start_line;
         rgx_log_error(
-          "rgx_conf_read_token: argument too long \"%*s\"!",
-          start
+          "rgx_conf_read_token: argument too long \"%.*s...\"",
+          10, start
         );
         return RGX_ERROR;
       }
@@ -117,7 +117,7 @@ rgx_conf_read_token(rgx_conf_t *conf)
             return RGX_CONF_BLOCK_START;
           return RGX_OK;
         case '}':
-          if (conf->args->nelts == 0) {
+          if (conf->args->nelts != 0) {
             rgx_log_error("rgx_conf_read_token: unexpected \"%c\"", ch);
             return RGX_ERROR;
           }
@@ -240,7 +240,7 @@ rgx_conf_parse(rgx_conf_t *conf, rgx_str_t *filename)
   rgx_fd_t fd;
   rgx_int_t rc;
   rgx_buf_t buf;
-  rgx_conf_file_t *prev, conf_file;
+  rgx_conf_file_t conf_file;
   enum {
     parse_file = 0,
     parse_block,
@@ -252,7 +252,7 @@ rgx_conf_parse(rgx_conf_t *conf, rgx_str_t *filename)
       rgx_log_error("rgx_conf_parse: INVALID file");
       return RGX_CONF_ERROR;
     }
-    prev = conf->conf_file;
+    //prev = conf->conf_file;
     conf->conf_file = &conf_file;
     if (rgx_fd_info(fd, &conf->conf_file->file.info) == RGX_FILE_ERROR) {
       rgx_log_error(
@@ -279,6 +279,7 @@ rgx_conf_parse(rgx_conf_t *conf, rgx_str_t *filename)
   }
   for (;;) {
     rc = rgx_conf_read_token(conf);
+    rgx_log_info("rgx_conf_parse: rc = %d, type = %zu", rc, type);
     if (rc == RGX_ERROR)
       goto done;
     if (rc == RGX_CONF_BLOCK_START) {
