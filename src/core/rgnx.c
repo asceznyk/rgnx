@@ -1,8 +1,26 @@
 #include <rgx_core.h>
 #include <rgnx.h>
 
+static rgx_command_t rgx_core_commands[] = {
+  rgx_null_command
+};
+
+static rgx_core_module_ctx_t rgx_core_module_ctx = {
+  rgx_string("core"),
+  NULL,
+  NULL
+};
+
+rgx_module_t rgx_core_module = {
+  RGX_MODULE_V1,
+  &rgx_core_module_ctx,
+  rgx_core_commands,
+  RGX_CORE_MODULE
+};
+
 static void rgx_show_version_info(void);
 static rgx_int_t rgx_get_options(int argc, char *argv[]);
+static rgx_int_t rgx_process_options(rgx_cycle_t *cycle);
 
 static rgx_uint_t rgx_show_help;
 static rgx_uint_t rgx_show_version;
@@ -29,6 +47,18 @@ rgx_show_version_info(void)
       "  -e filename   : set error log file (default: stderr)" RGX_LINEFEED
     );
   }
+}
+
+static rgx_int_t
+rgx_process_options(rgx_cycle_t *cycle)
+{
+  if (rgx_conf_file) {
+    cycle->conf_file.len = rgx_strlen(rgx_conf_file);
+    cycle->conf_file.data = rgx_conf_file;
+  } else {
+    return RGX_ERROR;
+  }
+  return RGX_OK;
 }
 
 static rgx_int_t
@@ -99,19 +129,14 @@ main(int argc, char *argv[])
     return 0;
   }
   rgx_memzero(&init_cycle, sizeof(rgx_cycle_t));
-  init_cycle.arena = rgx_arena_create(1024);
+  init_cycle.arena = rgx_arena_create(RGX_ARENA_BLOCK_SIZE);
   if (init_cycle.arena == NULL)
     return 1;
-  if (rgx_conf_file) {
-    init_cycle.conf_file.len = rgx_strlen(rgx_conf_file);
-    init_cycle.conf_file.data = rgx_conf_file;
-    rgx_log_info(
-      "init_cycle.conf_file = %.*s",
-      (int)init_cycle.conf_file.len,
-      init_cycle.conf_file.data
-    );
-  } else {
-    rgx_log_error("main: config file not given!");
+  if (rgx_process_options(&init_cycle) != RGX_OK)
+    return 1;
+  cycle = rgx_init_cycle(&init_cycle);
+  if (cycle == NULL) {
+    //rgx_arena_destroy(init_cycle.arena);
     return 1;
   }
   return 0;

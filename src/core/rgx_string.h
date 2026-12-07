@@ -16,9 +16,12 @@ typedef struct {
 #define rgx_memcpy(dst, src, n) (void) memcpy(dst, src, n)
 #define rgx_cpymem(dst, src, n) (((u_char *)memcpy(dst, src, n)) + (n))
 #define rgx_memmove(dst, src, n) (void) memmove(dst, src, n)
+#define rgx_null_string { 0, NULL }
+#define rgx_string(str) { sizeof(str) - 1, (u_char *) str }
 
 rgx_str_t rgx_str_dup(rgx_arena_t *arena, rgx_str_t src);
 rgx_int_t rgx_atoi(u_char *line, size_t n);
+u_char *rgx_cpystrn(u_char *dst, u_char *src, size_t n);
 
 static u_char *
 rgx_find_last(u_char *s, size_t n, char c)

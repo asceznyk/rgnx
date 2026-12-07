@@ -20,6 +20,12 @@ struct rgx_event_s {
   rgx_event_handler_pt handler;
 };
 
+typedef struct {
+  rgx_str_t *name;
+  void *(*create_conf)(rgx_cycle_t *cycle);
+  char *(*init_conf)(rgx_cycle_t *cycle, void *conf);
+} rgx_event_module_ctx_t;
+
 rgx_int_t rgx_epoll_init(rgx_cycle_t *cycle);
 void rgx_epoll_done(rgx_cycle_t *cycle);
 rgx_int_t rgx_epoll_add_connection(rgx_connection_t *conn);

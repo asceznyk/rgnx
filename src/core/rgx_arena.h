@@ -5,6 +5,8 @@
 
 #define RGX_ARENA_ALIGNMENT 16
 #define RGX_ARENA_BLOCK_SIZE 1024
+#define RGX_DEFAULT_ARENA_SIZE (16 * 1024)
+#define RGX_CYCLE_ARENA_SIZE RGX_DEFAULT_ARENA_SIZE
 
 typedef struct rgx_chunk_s {
   size_t size;
