@@ -22,6 +22,7 @@ typedef struct {
 rgx_str_t rgx_str_dup(rgx_arena_t *arena, rgx_str_t src);
 rgx_int_t rgx_atoi(u_char *line, size_t n);
 u_char *rgx_cpystrn(u_char *dst, u_char *src, size_t n);
+rgx_int_t rgx_strcasecmp(u_char *s1, u_char *s2);
 
 static u_char *
 rgx_find_last(u_char *s, size_t n, char c)

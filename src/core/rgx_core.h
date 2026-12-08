@@ -2,17 +2,20 @@
 #define RGX_CORE_H
 
 #include <stdint.h>
-#include <string.h>
-#include <assert.h>
 #include <stdlib.h>
-#include <unistd.h>
-#include <fcntl.h>
 #include <stdio.h>
 #include <stdarg.h>
+#include <stddef.h>
+#include <string.h>
+#include <assert.h>
+#include <unistd.h>
+#include <fcntl.h>
 #include <time.h>
 #include <sys/socket.h>
 #include <sys/epoll.h>
 #include <sys/stat.h>
+
+typedef intptr_t rgx_flag_t;
 
 typedef struct rgx_conf_s rgx_conf_t;
 typedef struct rgx_cycle_s rgx_cycle_t;
@@ -23,6 +26,8 @@ typedef struct rgx_event_s rgx_event_t;
 typedef struct rgx_connection_s rgx_connection_t;
 
 typedef void (*rgx_event_handler_pt)(rgx_event_t *ev);
+
+#define RGX_NCPU 8 //MAGIC NUMBER - placeholder for now!
 
 #define RGX_OK 0
 #define RGX_ERROR -1

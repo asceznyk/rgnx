@@ -319,4 +319,21 @@ done:
   return RGX_CONF_OK;
 }
 
+char *
+rgx_conf_set_flag_slot(rgx_conf_t *conf, rgx_command_t *cmd, void *conf_ctx)
+{
+  rgx_flag_t *fp;
+  rgx_str_t *values;
+  fp = (rgx_flag_t *) (conf_ctx + cmd->offset);
+  if (*fp != RGX_CONF_UNSET)
+    return "is duplicate";
+  values = conf->args->elts;
+  if (rgx_strcasecmp(values[1].data, "on") == 0)
+    *fp = 1;
+  else if (rgx_strcasecmp(values[1].data, "off") == 0)
+    *fp = 0;
+  else
+    return RGX_CONF_ERROR;
+  return RGX_CONF_OK;
+}
 

@@ -16,8 +16,8 @@ struct rgx_cycle_s {
 };
 
 typedef struct {
+  rgx_flag_t daemon;
   rgx_int_t worker_processes;
-  char *username;
 } rgx_core_conf_t;
 
 rgx_cycle_t *rgx_init_cycle(rgx_cycle_t *old_cycle);

@@ -1,23 +1,6 @@
 #include <rgx_core.h>
 #include <rgnx.h>
 
-static rgx_command_t rgx_core_commands[] = {
-  rgx_null_command
-};
-
-static rgx_core_module_ctx_t rgx_core_module_ctx = {
-  rgx_string("core"),
-  NULL,
-  NULL
-};
-
-rgx_module_t rgx_core_module = {
-  RGX_MODULE_V1,
-  &rgx_core_module_ctx,
-  rgx_core_commands,
-  RGX_CORE_MODULE
-};
-
 static void rgx_show_version_info(void);
 static rgx_int_t rgx_get_options(int argc, char *argv[]);
 static rgx_int_t rgx_process_options(rgx_cycle_t *cycle);
@@ -121,6 +104,7 @@ rgx_get_options(int argc, char *argv[])
 int
 main(int argc, char *argv[])
 {
+  rgx_uint_t i;
   rgx_cycle_t *cycle, init_cycle;
   if (rgx_get_options(argc, argv) != RGX_OK)
     return 1;
@@ -133,6 +117,8 @@ main(int argc, char *argv[])
   if (init_cycle.arena == NULL)
     return 1;
   if (rgx_process_options(&init_cycle) != RGX_OK)
+    return 1;
+  if (rgx_preinit_modules() != RGX_OK)
     return 1;
   cycle = rgx_init_cycle(&init_cycle);
   if (cycle == NULL) {

@@ -73,11 +73,13 @@ rgx_arena_add_direct(rgx_arena_t *arena, size_t size)
   return RGX_OK;
 }
 
-u_char *
+void *
 rgx_arena_alloc(rgx_arena_t *arena, size_t size)
 {
-  assert(size > 0);
+  assert(size >= 0);
   rgx_chunk_t *active = arena->active;
+  if (size == 0)
+    return active->start;
   rgx_log_debug("rgx_arena_alloc: active->used = %zu", active->used);
   if (active->size < size) {
     rgx_log_debug("rgx_arena_alloc: passing to rgx_direct_t..");
@@ -98,7 +100,7 @@ rgx_arena_alloc(rgx_arena_t *arena, size_t size)
     active = arena->active;
     offset = 0;
   }
-  u_char *p = active->start + offset;
+  void *p = active->start + offset;
   active->used = offset + size;
   return p;
 }

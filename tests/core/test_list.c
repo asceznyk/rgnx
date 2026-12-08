@@ -1,8 +1,4 @@
-#include <assert.h>
-#include <stdio.h>
-
 #include <rgx_core.h>
-#include <rgx_list.h>
 
 static void
 test_list_create(void)
