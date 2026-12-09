@@ -17,7 +17,7 @@
 
 typedef intptr_t rgx_flag_t;
 
-typedef struct rgx_conf_s rgx_conf_t;
+typedef struct rgx_conf_state_s rgx_conf_state_t;
 typedef struct rgx_cycle_s rgx_cycle_t;
 typedef struct rgx_module_s rgx_module_t;
 typedef struct rgx_command_s rgx_command_t;

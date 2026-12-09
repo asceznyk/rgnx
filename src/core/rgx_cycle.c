@@ -7,12 +7,12 @@ rgx_init_cycle(rgx_cycle_t *old_cycle)
   rgx_uint_t n, i;
   rgx_cycle_t *cycle;
   rgx_arena_t *arena;
-  rgx_conf_t conf;
+  rgx_conf_state_t conf;
   rgx_core_module_ctx_t *module_ctx;
   arena = rgx_arena_create(RGX_CYCLE_ARENA_SIZE);
   if (arena == NULL)
     return NULL;
-  cycle = rgx_arena_alloc(arena, sizeof(rgx_cycle_t));
+  cycle = rgx_arena_calloc(arena, sizeof(rgx_cycle_t));
   if (cycle == NULL) {
     rgx_arena_destroy(arena);
     return NULL;
@@ -46,7 +46,7 @@ rgx_init_cycle(rgx_cycle_t *old_cycle)
     rgx_arena_destroy(arena);
     return NULL;
   }
-  cycle->conf_ctx = rgx_arena_alloc(
+  cycle->conf_ctx = rgx_arena_calloc(
     arena,
     rgx_module_max * sizeof(void *)
   );
@@ -71,13 +71,16 @@ rgx_init_cycle(rgx_cycle_t *old_cycle)
   conf.ctx = cycle->conf_ctx;
   conf.arena = arena;
   conf.module_type = RGX_CORE_MODULE;
-  conf.cmd_type = RGX_MAIN_CONF;
+  conf.cmd_type = RGX_CONF_MAIN;
   conf.args = rgx_array_create(arena, 10, sizeof(rgx_str_t));
   if (conf.args == NULL) {
     rgx_arena_destroy(arena);
     return NULL;
   }
-  //if (rgx_conf_parse(&conf, &cycle->conf_file));
+  if (rgx_conf_parse(&conf, &cycle->conf_file) != RGX_CONF_OK) {
+    rgx_arena_destroy(arena);
+    return NULL;
+  }
   for (i = 0; cycle->modules[i]; i++) {
     if (cycle->modules[i]->type != RGX_CORE_MODULE)
       continue;

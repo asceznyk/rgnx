@@ -105,6 +105,17 @@ rgx_arena_alloc(rgx_arena_t *arena, size_t size)
   return p;
 }
 
+void *
+rgx_arena_calloc(rgx_arena_t *arena, size_t size)
+{
+  void *p;
+  p = rgx_arena_alloc(arena, size);
+  if (p == NULL)
+    return NULL;
+  rgx_memzero(p, size);
+  return p;
+}
+
 void
 rgx_arena_destroy(rgx_arena_t *arena)
 {

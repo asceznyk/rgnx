@@ -1,7 +1,7 @@
 #include <rgx_core.h>
 
 static char *rgx_set_worker_processes(
-  rgx_conf_t *conf, rgx_command_t *cmd, void *conf_ctx
+  rgx_conf_state_t *conf, rgx_command_t *cmd, void *conf_ctx
 );
 static void *rgx_core_module_create_conf(rgx_cycle_t *cycle);
 static char *rgx_core_module_init_conf(rgx_cycle_t *cycle, void *conf);
@@ -9,14 +9,14 @@ static char *rgx_core_module_init_conf(rgx_cycle_t *cycle, void *conf);
 rgx_command_t rgx_core_commands[] = {
   {
     rgx_string("daemon"),
-    RGX_MAIN_CONF|RGX_DIRECT_CONF|RGX_CONF_FLAG,
+    RGX_CONF_MAIN|RGX_CONF_DIRECT|RGX_CONF_FLAG,
     rgx_conf_set_flag_slot,
     0,
     offsetof(rgx_core_conf_t, daemon)
   },
   {
     rgx_string("worker_processes"),
-    RGX_MAIN_CONF|RGX_DIRECT_CONF|RGX_CONF_TAKE1,
+    RGX_CONF_MAIN|RGX_CONF_DIRECT|RGX_CONF_TAKE1,
     rgx_set_worker_processes,
     0,
     0
@@ -48,7 +48,9 @@ char *rgx_module_names[] = {
 };
 
 static char *
-rgx_set_worker_processes(rgx_conf_t *conf, rgx_command_t *cmd, void *conf_ctx)
+rgx_set_worker_processes(
+  rgx_conf_state_t *conf, rgx_command_t *cmd, void *conf_ctx
+)
 {
   rgx_core_conf_t *core_conf;
   rgx_str_t *values;

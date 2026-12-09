@@ -122,7 +122,6 @@ main(int argc, char *argv[])
     return 1;
   cycle = rgx_init_cycle(&init_cycle);
   if (cycle == NULL) {
-    //rgx_arena_destroy(init_cycle.arena);
     return 1;
   }
   return 0;

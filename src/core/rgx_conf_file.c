@@ -1,9 +1,10 @@
 #include <rgx_core.h>
 
-static rgx_int_t rgx_conf_read_token(rgx_conf_t *conf);
+static rgx_int_t rgx_conf_lex_args(rgx_conf_state_t *conf);
+static rgx_int_t rgx_conf_handler(rgx_conf_state_t *conf, rgx_int_t plast);
 
 static rgx_int_t
-rgx_conf_read_token(rgx_conf_t *conf)
+rgx_conf_lex_args(rgx_conf_state_t *conf)
 {
   u_char *start, ch, *src, *dst;
   off_t file_size;
@@ -32,12 +33,12 @@ rgx_conf_read_token(rgx_conf_t *conf)
         if (conf->args->nelts > 0 || !prev_was_space) {
           if (conf->conf_file->file.fd == RGX_INVALID_FILE) {
             rgx_log_error(
-              "rgx_conf_read_token: unexpected end of argument! missing \";\""
+              "rgx_conf_lex_args: unexpected end of argument! missing \";\""
             );
             return RGX_ERROR;
           }
           rgx_log_error(
-            "rgx_conf_read_token: unexpected EOF! \";\" or \"}\" is missing"
+            "rgx_conf_lex_args: unexpected EOF! \";\" or \"}\" is missing"
           );
           return RGX_ERROR;
         }
@@ -47,7 +48,7 @@ rgx_conf_read_token(rgx_conf_t *conf)
       if (len == RGX_CONF_BUFFER) {
         conf->conf_file->line = start_line;
         rgx_log_error(
-          "rgx_conf_read_token: argument too long \"%.*s...\"",
+          "rgx_conf_lex_args: argument too long \"%.*s...\"",
           10, start
         );
         return RGX_ERROR;
@@ -63,7 +64,7 @@ rgx_conf_read_token(rgx_conf_t *conf)
       );
       if (n != size) {
         rgx_log_error(
-          "rgx_conf_read_token: \"n != size\" after rgx_read_file"
+          "rgx_conf_lex_args: \"n != size\" after rgx_read_file"
         );
         return RGX_ERROR;
       }
@@ -97,7 +98,7 @@ rgx_conf_read_token(rgx_conf_t *conf)
         prev_was_space = 1;
         expected_space = 0;
       } else {
-        rgx_log_error("rgx_conf_read_token: unexpected \"%c\"", ch);
+        rgx_log_error("rgx_conf_lex_args: unexpected \"%c\"", ch);
         return RGX_ERROR;
       }
     }
@@ -110,7 +111,7 @@ rgx_conf_read_token(rgx_conf_t *conf)
         case ';':
         case '{':
           if (conf->args->nelts == 0) {
-            rgx_log_error("rgx_conf_read_token: unexpected \"%c\"", ch);
+            rgx_log_error("rgx_conf_lex_args: unexpected \"%c\"", ch);
             return RGX_ERROR;
           }
           if (ch == '{')
@@ -118,7 +119,7 @@ rgx_conf_read_token(rgx_conf_t *conf)
           return RGX_OK;
         case '}':
           if (conf->args->nelts != 0) {
-            rgx_log_error("rgx_conf_read_token: unexpected \"%c\"", ch);
+            rgx_log_error("rgx_conf_lex_args: unexpected \"%c\"", ch);
             return RGX_ERROR;
           }
           return RGX_CONF_BLOCK_DONE;
@@ -181,7 +182,7 @@ rgx_conf_read_token(rgx_conf_t *conf)
         word = rgx_array_push(conf->args);
         if (word == NULL) {
           rgx_log_error(
-            "rgx_conf_read_token: error on rgx_array_push..",
+            "rgx_conf_lex_args: error on rgx_array_push..",
             "word == NULL"
           );
           return RGX_ERROR;
@@ -189,7 +190,7 @@ rgx_conf_read_token(rgx_conf_t *conf)
         word->data = rgx_arena_alloc(conf->arena, buf->pos - start);
         if (word->data == NULL) {
           rgx_log_error(
-            "rgx_conf_read_token: error on rgx_arena_alloc..",
+            "rgx_conf_lex_args: error on rgx_arena_alloc..",
             "word->data == NULL"
           );
           return RGX_ERROR;
@@ -234,13 +235,85 @@ rgx_conf_read_token(rgx_conf_t *conf)
   }
 }
 
+static rgx_int_t
+rgx_conf_handler(rgx_conf_state_t *conf, rgx_int_t plast)
+{
+  rgx_uint_t i, found;
+  void *conf_ctx, **confp_ctx;
+  rgx_str_t *name;
+  rgx_command_t *cmd;
+  char *rv;
+  name = conf->args->elts;
+  found = 0;
+  for (i = 0; conf->cycle->modules[i]; i++) {
+    cmd = conf->cycle->modules[i]->commands;
+    if (cmd == NULL)
+      continue;
+    for (; cmd->name.len; cmd++) {
+      if (name->len != cmd->name.len)
+        continue;
+      if (rgx_strcmp(name->data, cmd->name.data) != 0)
+        continue;
+      found = 1;
+      if (
+        conf->cycle->modules[i]->type != RGX_CONF_MODULE &&
+        conf->cycle->modules[i]->type != conf->module_type
+      )
+        continue;
+      if (!(cmd->type & conf->cmd_type)) /* check directive location */
+        continue;
+      if (!(cmd->type & RGX_CONF_BLOCK) && plast != RGX_OK) {
+        rgx_log_error(
+          "rgx_conf_handler: directive should end with \";\""
+        );
+        return RGX_ERROR;
+      }
+      if ((cmd->type & RGX_CONF_BLOCK) && plast != RGX_CONF_BLOCK_START) {
+        rgx_log_error(
+          "rgx_conf_handler: block directives must start with \"{\""
+        );
+        return RGX_ERROR;
+      }
+      conf_ctx = NULL;
+      if (cmd->type & RGX_CONF_DIRECT) {
+        conf_ctx = ((void **)conf->ctx)[conf->cycle->modules[i]->index];
+      } else if (cmd->type & RGX_CONF_MAIN) {
+        conf_ctx = &(((void **)conf->ctx)[conf->cycle->modules[i]->index]);
+      }
+      rv = cmd->set(conf, cmd, conf_ctx);
+      if (rv == RGX_CONF_OK)
+        return RGX_OK;
+      rgx_log_error(
+        "rgx_conf_handler: error in config parsing: directive \"%.*s\"",
+        (int)name->len,
+        name->data
+      );
+      return RGX_ERROR;
+    }
+  }
+  if (found) {
+    rgx_log_error(
+      "rgx_conf_handler: directive \"%.*s\" is not allowed here!",
+      (int)name->len,
+      name->data
+    );
+    return RGX_ERROR;
+  }
+  rgx_log_error(
+    "rgx_conf_handler: unknown directive: \"%.*s\"",
+    (int)name->len,
+    name->data
+  );
+  return RGX_ERROR;
+}
+
 char *
-rgx_conf_parse(rgx_conf_t *conf, rgx_str_t *filename)
+rgx_conf_parse(rgx_conf_state_t *conf, rgx_str_t *filename)
 {
   rgx_fd_t fd;
   rgx_int_t rc;
   rgx_buf_t buf;
-  rgx_conf_file_t conf_file;
+  rgx_conf_file_t *prev, conf_file;
   enum {
     parse_file = 0,
     parse_block,
@@ -252,7 +325,7 @@ rgx_conf_parse(rgx_conf_t *conf, rgx_str_t *filename)
       rgx_log_error("rgx_conf_parse: INVALID file");
       return RGX_CONF_ERROR;
     }
-    //prev = conf->conf_file;
+    prev = conf->conf_file;
     conf->conf_file = &conf_file;
     if (rgx_fd_info(fd, &conf->conf_file->file.info) == RGX_FILE_ERROR) {
       rgx_log_error(
@@ -278,7 +351,7 @@ rgx_conf_parse(rgx_conf_t *conf, rgx_str_t *filename)
     type = parse_param;
   }
   for (;;) {
-    rc = rgx_conf_read_token(conf);
+    rc = rgx_conf_lex_args(conf);
     rgx_log_info("rgx_conf_parse: rc = %d, type = %zu", rc, type);
     if (rc == RGX_ERROR)
       goto done;
@@ -301,7 +374,10 @@ rgx_conf_parse(rgx_conf_t *conf, rgx_str_t *filename)
         goto failed;
       }
       goto done;
-    } //TODO config dispatch!
+    }
+    rc = rgx_conf_handler(conf, rc);
+    if (rc == RGX_ERROR)
+      goto failed;
   }
 failed:
   rc = RGX_ERROR;
@@ -320,7 +396,9 @@ done:
 }
 
 char *
-rgx_conf_set_flag_slot(rgx_conf_t *conf, rgx_command_t *cmd, void *conf_ctx)
+rgx_conf_set_flag_slot(
+  rgx_conf_state_t *conf, rgx_command_t *cmd, void *conf_ctx
+)
 {
   rgx_flag_t *fp;
   rgx_str_t *values;
@@ -328,9 +406,9 @@ rgx_conf_set_flag_slot(rgx_conf_t *conf, rgx_command_t *cmd, void *conf_ctx)
   if (*fp != RGX_CONF_UNSET)
     return "is duplicate";
   values = conf->args->elts;
-  if (rgx_strcasecmp(values[1].data, "on") == 0)
+  if (rgx_strcasecmp(values[1].data, (u_char *) "on") == 0)
     *fp = 1;
-  else if (rgx_strcasecmp(values[1].data, "off") == 0)
+  else if (rgx_strcasecmp(values[1].data, (u_char *) "off") == 0)
     *fp = 0;
   else
     return RGX_CONF_ERROR;
