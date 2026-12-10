@@ -3,10 +3,10 @@
 static char *rgx_set_worker_processes(
   rgx_conf_state_t *conf, rgx_command_t *cmd, void *conf_ctx
 );
-static void *rgx_core_module_create_conf(rgx_cycle_t *cycle);
-static char *rgx_core_module_init_conf(rgx_cycle_t *cycle, void *conf);
+static void *rgx_core_create_conf(rgx_cycle_t *cycle);
+static char *rgx_core_init_conf(rgx_cycle_t *cycle, void *conf);
 
-rgx_command_t rgx_core_commands[] = {
+static rgx_command_t rgx_core_commands[] = {
   {
     rgx_string("daemon"),
     RGX_CONF_MAIN|RGX_CONF_DIRECT|RGX_CONF_FLAG,
@@ -24,10 +24,10 @@ rgx_command_t rgx_core_commands[] = {
   rgx_null_command
 };
 
-rgx_core_module_ctx_t rgx_core_module_ctx = {
+static rgx_core_module_ctx_t rgx_core_module_ctx = {
   rgx_string("core"),
-  rgx_core_module_create_conf,
-  rgx_core_module_init_conf
+  rgx_core_create_conf,
+  rgx_core_init_conf
 };
 
 rgx_module_t rgx_core_module = {
@@ -39,11 +39,13 @@ rgx_module_t rgx_core_module = {
 
 rgx_module_t *rgx_modules[] = {
   &rgx_core_module,
+  &rgx_events_module,
   NULL
 };
 
 char *rgx_module_names[] = {
-  "core",
+  "rgx_core_module",
+  "rgx_events_module",
   NULL
 };
 
@@ -69,10 +71,10 @@ rgx_set_worker_processes(
 }
 
 static void *
-rgx_core_module_create_conf(rgx_cycle_t *cycle)
+rgx_core_create_conf(rgx_cycle_t *cycle)
 {
   rgx_core_conf_t *core_conf;
-  core_conf = rgx_arena_alloc(cycle->arena, sizeof(rgx_core_conf_t));
+  core_conf = rgx_arena_calloc(cycle->arena, sizeof(rgx_core_conf_t));
   if (core_conf == NULL)
     return NULL;
   core_conf->daemon = RGX_CONF_UNSET;
@@ -81,9 +83,9 @@ rgx_core_module_create_conf(rgx_cycle_t *cycle)
 };
 
 static char *
-rgx_core_module_init_conf(rgx_cycle_t *cycle, void *conf)
+rgx_core_init_conf(rgx_cycle_t *cycle, void *conf)
 {
-  rgx_core_conf_t *core_conf;
+  rgx_core_conf_t *core_conf = conf;
   rgx_conf_init_value(core_conf->daemon, 1);
   rgx_conf_init_value(core_conf->worker_processes, 1);
   return RGX_CONF_OK;

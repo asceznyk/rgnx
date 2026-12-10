@@ -13,14 +13,15 @@ typedef enum {
 extern rgx_log_level_t rgx_log_level;
 
 void rgx_log_write(
-  rgx_log_level_t level, const char *file, int line, const char *fmt, ...
+  rgx_log_level_t level, const char *file, rgx_uint_t line,
+  const char *fmt, ...
 );
 rgx_int_t rgx_lvl_int(u_char *level);
 
 void rgx_write_stderr(char *text);
 
 #define rgx_log_put(level, ...) \
-  rgx_log_write(level, __FILE__, __LINE__, __VA_ARGS__)
+  rgx_log_write(level, __FILE__, (rgx_uint_t) __LINE__, __VA_ARGS__)
 
 #define rgx_log_debug(...) rgx_log_put(RGX_LOG_DEBUG, __VA_ARGS__)
 #define rgx_log_info(...)  rgx_log_put(RGX_LOG_INFO, __VA_ARGS__)

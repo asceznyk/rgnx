@@ -46,10 +46,7 @@ rgx_init_cycle(rgx_cycle_t *old_cycle)
     rgx_arena_destroy(arena);
     return NULL;
   }
-  cycle->conf_ctx = rgx_arena_calloc(
-    arena,
-    rgx_module_max * sizeof(void *)
-  );
+  cycle->conf_ctx = rgx_arena_calloc(arena, rgx_module_max * sizeof(void *));
   if (cycle->conf_ctx == NULL) {
     rgx_arena_destroy(arena);
     return NULL;
@@ -95,5 +92,18 @@ rgx_init_cycle(rgx_cycle_t *old_cycle)
       return NULL;
     }
   }
+  rgx_core_conf_t *core_conf = rgx_get_conf(cycle->conf_ctx, rgx_core_module);
+  rgx_log_debug(
+    "daemon = %d", core_conf->daemon
+  );
+  rgx_log_debug(
+    "worker_processes = %d", core_conf->worker_processes
+  );
+  rgx_event_conf_t *event_conf = rgx_get_conf(
+    cycle->conf_ctx, rgx_events_module
+  );
+  rgx_log_debug("events.worker_connections = %d", event_conf->connections);
+  rgx_log_debug("events.multi_accept = %d", event_conf->multi_accept);
+  rgx_log_debug("events.accept_mutex = %d", event_conf->accept_mutex);
 }
 

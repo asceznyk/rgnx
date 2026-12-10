@@ -39,7 +39,7 @@ void
 rgx_log_write(
   rgx_log_level_t level,
   const char *file,
-  int line,
+  rgx_uint_t line,
   const char *fmt,
   ...
 )

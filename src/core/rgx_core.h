@@ -27,6 +27,9 @@ typedef struct rgx_connection_s rgx_connection_t;
 
 typedef void (*rgx_event_handler_pt)(rgx_event_t *ev);
 
+extern rgx_module_t rgx_core_module;
+extern rgx_module_t rgx_events_module;
+
 #define RGX_NCPU 8 //MAGIC NUMBER - placeholder for now!
 
 #define RGX_OK 0

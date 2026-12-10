@@ -18,16 +18,17 @@ rgx_show_version_info(void)
       "Usage: rgnx [-?hvq] [-s signal]" RGX_LINEFEED
       "            [-c filename] [-e filename]" RGX_LINEFEED
       "Options:" RGX_LINEFEED
-      "  -?,-h         : this help" RGX_LINEFEED
-      "  -v            : show version and exit" RGX_LINEFEED
-      "  -t            : test configuration and exit" RGX_LINEFEED
-      "  -q            : suppress non-error messages "
-                         "during configuration testing" RGX_LINEFEED
-      "  -s signal     : send signal to a master process: "
-                         "stop, quit, reopen, reload" RGX_LINEFEED
-      "  -c filename   : set configuration file (default: NONE - will error out"
-                         ")" RGX_LINEFEED
-      "  -e filename   : set error log file (default: stderr)" RGX_LINEFEED
+      "  -?,-h       : this help" RGX_LINEFEED
+      "  -v          : show version and exit" RGX_LINEFEED
+      "  -t          : test configuration and exit" RGX_LINEFEED
+      "  -q          : suppress non-error messages "
+                       "during configuration testing" RGX_LINEFEED
+      "  -s signal   : send signal to a master process: "
+                       "stop, quit, reopen, reload" RGX_LINEFEED
+      "  -c filename : set configuration file (default: NONE - will error out"
+                       ")" RGX_LINEFEED
+      "  -l [option] : one of [DEBUG,WARN,INFO,ERROR] (default: INFO)"
+                       RGX_LINEFEED
     );
   }
 }

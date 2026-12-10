@@ -32,13 +32,13 @@ rgx_conf_lex_args(rgx_conf_state_t *conf)
       if (conf->conf_file->file.offset >= file_size) {
         if (conf->args->nelts > 0 || !prev_was_space) {
           if (conf->conf_file->file.fd == RGX_INVALID_FILE) {
-            rgx_log_error(
-              "rgx_conf_lex_args: unexpected end of argument! missing \";\""
+            rgx_conf_log_error(
+              "unexpected end of argument! missing \";\""
             );
             return RGX_ERROR;
           }
-          rgx_log_error(
-            "rgx_conf_lex_args: unexpected EOF! \";\" or \"}\" is missing"
+          rgx_conf_log_error(
+            "unexpected EOF! \";\" or \"}\" is missing"
           );
           return RGX_ERROR;
         }
@@ -47,8 +47,8 @@ rgx_conf_lex_args(rgx_conf_state_t *conf)
       len = buf->pos - start;
       if (len == RGX_CONF_BUFFER) {
         conf->conf_file->line = start_line;
-        rgx_log_error(
-          "rgx_conf_lex_args: argument too long \"%.*s...\"",
+        rgx_conf_log_error(
+          "argument too long \"%.*s...\"",
           10, start
         );
         return RGX_ERROR;
@@ -98,7 +98,7 @@ rgx_conf_lex_args(rgx_conf_state_t *conf)
         prev_was_space = 1;
         expected_space = 0;
       } else {
-        rgx_log_error("rgx_conf_lex_args: unexpected \"%c\"", ch);
+        rgx_conf_log_error("unexpected \"%c\"", ch);
         return RGX_ERROR;
       }
     }
@@ -111,7 +111,7 @@ rgx_conf_lex_args(rgx_conf_state_t *conf)
         case ';':
         case '{':
           if (conf->args->nelts == 0) {
-            rgx_log_error("rgx_conf_lex_args: unexpected \"%c\"", ch);
+            rgx_conf_log_error("unexpected \"%c\"", ch);
             return RGX_ERROR;
           }
           if (ch == '{')
@@ -119,7 +119,7 @@ rgx_conf_lex_args(rgx_conf_state_t *conf)
           return RGX_OK;
         case '}':
           if (conf->args->nelts != 0) {
-            rgx_log_error("rgx_conf_lex_args: unexpected \"%c\"", ch);
+            rgx_conf_log_error("unexpected \"%c\"", ch);
             return RGX_ERROR;
           }
           return RGX_CONF_BLOCK_DONE;
@@ -263,45 +263,65 @@ rgx_conf_handler(rgx_conf_state_t *conf, rgx_int_t plast)
       if (!(cmd->type & conf->cmd_type)) /* check directive location */
         continue;
       if (!(cmd->type & RGX_CONF_BLOCK) && plast != RGX_OK) {
-        rgx_log_error(
-          "rgx_conf_handler: directive should end with \";\""
+        rgx_conf_log_error(
+          "directive should end with \";\""
         );
         return RGX_ERROR;
       }
       if ((cmd->type & RGX_CONF_BLOCK) && plast != RGX_CONF_BLOCK_START) {
-        rgx_log_error(
-          "rgx_conf_handler: block directives must start with \"{\""
+        rgx_conf_log_error(
+          "block directives must start with \"{\""
         );
         return RGX_ERROR;
       }
-      conf_ctx = NULL;
-      if (cmd->type & RGX_CONF_DIRECT) {
-        conf_ctx = ((void **)conf->ctx)[conf->cycle->modules[i]->index];
-      } else if (cmd->type & RGX_CONF_MAIN) {
-        conf_ctx = &(((void **)conf->ctx)[conf->cycle->modules[i]->index]);
+      if (!(cmd->type & RGX_CONF_ANY)) {
+        if (cmd->type & RGX_CONF_FLAG) {
+          if (conf->args->nelts != 2)
+            goto invalid;
+        }
+        if (cmd->type & RGX_CONF_1MORE) {
+          if (conf->args->nelts < 2)
+            goto invalid;
+        }
+        if (cmd->type & RGX_CONF_2MORE) {
+          if (conf->args->nelts < 3)
+            goto invalid;
+        }
+        if (conf->args->nelts > RGX_CONF_MAX_ARGS)
+          goto invalid;
       }
+      conf_ctx = NULL;
+      if (cmd->type & RGX_CONF_DIRECT || cmd->type & RGX_CONF_BLOCK) {
+        conf_ctx = ((void **)conf->ctx)[conf->cycle->modules[i]->index];
+      } /*else if (cmd->type & RGX_CONF_MAIN) {
+        conf_ctx = &(((void **)conf->ctx)[conf->cycle->modules[i]->index]);
+      }*/
       rv = cmd->set(conf, cmd, conf_ctx);
       if (rv == RGX_CONF_OK)
         return RGX_OK;
-      rgx_log_error(
-        "rgx_conf_handler: error in config parsing: directive \"%.*s\"",
-        (int)name->len,
+      rgx_conf_log_error(
+        "error in config parsing: directive \"%s\"",
         name->data
       );
       return RGX_ERROR;
     }
   }
   if (found) {
-    rgx_log_error(
-      "rgx_conf_handler: directive \"%.*s\" is not allowed here!",
-      (int)name->len,
+    rgx_conf_log_error(
+      "directive \"%s\" is not allowed here!",
       name->data
     );
     return RGX_ERROR;
   }
-  rgx_log_error(
-    "rgx_conf_handler: unknown directive: \"%.*s\"",
+  rgx_conf_log_error(
+    "unknown directive: \"%.*s\"",
     (int)name->len,
+    name->data
+  );
+  return RGX_ERROR;
+invalid:
+  rgx_conf_log_error(
+    "invalid number of arguments in \"%s\" directive",
     name->data
   );
   return RGX_ERROR;
@@ -322,7 +342,7 @@ rgx_conf_parse(rgx_conf_state_t *conf, rgx_str_t *filename)
   if (filename) {
     fd = rgx_open_file(filename->data, RGX_FILE_RDONLY, RGX_FILE_OPEN, 0);
     if (fd == RGX_INVALID_FILE) {
-      rgx_log_error("rgx_conf_parse: INVALID file");
+      rgx_conf_log_error("INVALID file");
       return RGX_CONF_ERROR;
     }
     prev = conf->conf_file;
@@ -352,25 +372,25 @@ rgx_conf_parse(rgx_conf_state_t *conf, rgx_str_t *filename)
   }
   for (;;) {
     rc = rgx_conf_lex_args(conf);
-    rgx_log_info("rgx_conf_parse: rc = %d, type = %zu", rc, type);
+    rgx_log_debug("rgx_conf_parse: rc = %d, type = %d", rc, type);
     if (rc == RGX_ERROR)
       goto done;
     if (rc == RGX_CONF_BLOCK_START) {
       if (type == parse_param) {
-        rgx_log_error("rgx_conf_parse: block directives are not allowed!");
+        rgx_conf_log_error("block directives are not allowed!");
         goto failed;
       }
     }
     if (rc == RGX_CONF_BLOCK_DONE) {
       if (type != parse_block) {
-        rgx_log_error("rgx_conf_parse: unexpected \"}\"");
+        rgx_conf_log_error("unexpected \"}\"");
         goto failed;
       }
       goto done;
     }
     if (rc == RGX_CONF_FILE_DONE) {
       if (type == parse_block) {
-        rgx_log_error("rgx_conf_parse: unexpected EOF.. expected \"}\"");
+        rgx_conf_log_error("unexpected EOF.. expected \"}\"");
         goto failed;
       }
       goto done;

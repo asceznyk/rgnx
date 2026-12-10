@@ -5,11 +5,16 @@
 
 #define RGX_CONF_BUFFER 4096
 
+#define RGX_CONF_MAX_ARGS 5
+
 #define RGX_CONF_NOARGS 0x00000001
 #define RGX_CONF_TAKE1 0x00000002
 
 #define RGX_CONF_BLOCK 0x00000100
 #define RGX_CONF_FLAG 0x00000200
+#define RGX_CONF_ANY 0x00000400
+#define RGX_CONF_1MORE 0x00000800
+#define RGX_CONF_2MORE 0x00001000
 
 #define RGX_CONF_DIRECT 0x00010000
 #define RGX_CONF_MAIN 0x01000000
@@ -57,6 +62,11 @@ char *rgx_conf_parse(rgx_conf_state_t *conf, rgx_str_t *filename);
 char *rgx_conf_set_flag_slot(
   rgx_conf_state_t *conf, rgx_command_t *cmd, void *conf_ctx
 );
+
+#define rgx_conf_log_error(...) \
+  rgx_log_error(__VA_ARGS__)
+
+#define rgx_get_conf(conf_ctx, module) conf_ctx[module.index]
 
 #define rgx_conf_init_value(conf, val) \
   if (conf == RGX_CONF_UNSET) \

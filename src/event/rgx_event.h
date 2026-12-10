@@ -20,8 +20,17 @@ struct rgx_event_s {
   rgx_event_handler_pt handler;
 };
 
+#define RGX_EVENT_MODULE 0x544E5645 /* "EVNT" */
+#define RGX_CONF_EVENT 0x02000000
+
 typedef struct {
-  rgx_str_t *name;
+  rgx_flag_t multi_accept;
+  rgx_flag_t accept_mutex;
+  rgx_uint_t connections;
+} rgx_event_conf_t;
+
+typedef struct {
+  rgx_str_t name;
   void *(*create_conf)(rgx_cycle_t *cycle);
   char *(*init_conf)(rgx_cycle_t *cycle, void *conf);
 } rgx_event_module_ctx_t;
