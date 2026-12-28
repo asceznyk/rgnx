@@ -372,7 +372,6 @@ rgx_conf_parse(rgx_conf_state_t *conf, rgx_str_t *filename)
   }
   for (;;) {
     rc = rgx_conf_lex_args(conf);
-    rgx_log_debug("rgx_conf_parse: rc = %d, type = %d", rc, type);
     if (rc == RGX_ERROR)
       goto done;
     if (rc == RGX_CONF_BLOCK_START) {

@@ -117,8 +117,10 @@ main(int argc, char *argv[])
   init_cycle.arena = rgx_arena_create(RGX_ARENA_BLOCK_SIZE);
   if (init_cycle.arena == NULL)
     return 1;
-  if (rgx_process_options(&init_cycle) != RGX_OK)
+  if (rgx_process_options(&init_cycle) != RGX_OK) {
+    rgx_log_error("main: no config file provided!");
     return 1;
+  }
   if (rgx_preinit_modules() != RGX_OK)
     return 1;
   cycle = rgx_init_cycle(&init_cycle);

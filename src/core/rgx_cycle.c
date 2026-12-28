@@ -102,8 +102,8 @@ rgx_init_cycle(rgx_cycle_t *old_cycle)
   rgx_event_conf_t *event_conf = rgx_get_conf(
     cycle->conf_ctx, rgx_events_module
   );
-  rgx_log_debug("events.worker_connections = %d", event_conf->connections);
-  rgx_log_debug("events.multi_accept = %d", event_conf->multi_accept);
   rgx_log_debug("events.accept_mutex = %d", event_conf->accept_mutex);
+  rgx_log_debug("events.multi_accept = %d", event_conf->multi_accept);
+  rgx_log_debug("events.worker_connections = %d", event_conf->connections);
 }
 
