@@ -3,6 +3,8 @@
 
 #include <rgx_core.h>
 
+#define RGX_LISTEN_BACKLOG 511
+
 typedef struct rgx_listening_s rgx_listening_t;
 
 typedef ssize_t (*rgx_recv_pt)(rgx_connection_t *c, u_char *buf, size_t size);
@@ -12,6 +14,10 @@ struct rgx_listening_s {
   int fd;
   struct sockaddr *sockaddr;
   socklen_t socklen;
+  size_t addr_text_max_len;
+  rgx_str_t addr_text;
+  int type;
+  int backlog;
   rgx_connection_t *connection;
 };
 
@@ -26,6 +32,10 @@ struct rgx_connection_s {
   size_t sent;
   unsigned close:1;
 };
+
+rgx_listening_t *rgx_create_listening(
+  rgx_conf_state_t *conf, struct sockaddr *sockaddr, socklen_t socklen
+);
 
 #endif
 

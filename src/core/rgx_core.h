@@ -14,6 +14,8 @@
 #include <sys/socket.h>
 #include <sys/epoll.h>
 #include <sys/stat.h>
+#include <arpa/inet.h>
+#include <netinet/in.h>
 
 typedef intptr_t rgx_flag_t;
 
@@ -52,6 +54,8 @@ typedef unsigned char u_char;
 
 typedef int rgx_int_t;
 typedef unsigned int rgx_uint_t;
+
+#include <rgx_inet.h>
 
 #include <rgx_files.h>
 #include <rgx_log.h>
