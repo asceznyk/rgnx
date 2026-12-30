@@ -1,6 +1,3 @@
-#include <assert.h>
-#include <stdio.h>
-
 #include <rgx_core.h>
 
 static void

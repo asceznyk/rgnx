@@ -17,8 +17,14 @@ struct rgx_listening_s {
   size_t addr_text_max_len;
   rgx_str_t addr_text;
   int type;
+  int protocol;
   int backlog;
   rgx_connection_t *connection;
+  unsigned listen:1;
+  unsigned ignore:1;
+  unsigned reuseport:1;
+  unsigned add_reuseport:1;
+  unsigned change_protocol:1;
 };
 
 struct rgx_connection_s {
@@ -36,6 +42,8 @@ struct rgx_connection_s {
 rgx_listening_t *rgx_create_listening(
   rgx_conf_state_t *conf, struct sockaddr *sockaddr, socklen_t socklen
 );
+
+rgx_int_t rgx_open_listening_sockets(rgx_cycle_t *cycle);
 
 #endif
 

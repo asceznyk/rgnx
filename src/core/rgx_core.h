@@ -1,6 +1,7 @@
 #ifndef RGX_CORE_H
 #define RGX_CORE_H
 
+#include <errno.h>
 #include <stdint.h>
 #include <stdlib.h>
 #include <stdio.h>
@@ -50,14 +51,16 @@ extern rgx_module_t rgx_events_module;
 #define rgx_align_up(n, align) (((n) + (align) - 1) & ~((align) - 1))
 #define rgx_align_down(n, align) ((n) & ~((align) - 1))
 
+#define rgx_msleep(ms) (void) usleep(ms * 1000)
+
 typedef unsigned char u_char;
 
 typedef int rgx_int_t;
 typedef unsigned int rgx_uint_t;
 
-#include <rgx_inet.h>
-
+#include <rgx_errno.h>
 #include <rgx_files.h>
+#include <rgx_inet.h>
 #include <rgx_log.h>
 #include <rgx_alloc.h>
 #include <rgx_arena.h>
