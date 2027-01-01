@@ -1,6 +1,6 @@
 #include <rgx_log.h>
 
-rgx_log_level_t rgx_log_level = RGX_LOG_INFO;
+rgx_log_level_t rgx_log_level = RGX_LOG_DEBUG;
 
 static const char* rgx_lvl_str(rgx_log_level_t l);
 

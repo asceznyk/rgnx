@@ -5,37 +5,37 @@ rgx_create_listening(
   rgx_conf_state_t *conf, struct sockaddr *sockaddr, socklen_t socklen
 )
 {
-  rgx_listening_t *ls;
+  rgx_listening_t *lsock;
   struct sockaddr *salocal;
   size_t len;
   u_char text[RGX_SOCKADDR_STRLEN];
-  ls = rgx_array_push(&conf->cycle->listening);
-  if (ls == NULL)
+  lsock = rgx_array_push(&conf->cycle->listening);
+  if (lsock == NULL)
     return NULL;
-  rgx_memzero(ls, sizeof(rgx_listening_t));
+  rgx_memzero(lsock, sizeof(rgx_listening_t));
   salocal = rgx_arena_alloc(conf->arena, socklen);
   if (salocal == NULL)
     return NULL;
   rgx_memcpy(salocal, sockaddr, socklen);
-  ls->sockaddr = salocal;
-  ls->socklen = socklen;
+  lsock->sockaddr = salocal;
+  lsock->socklen = socklen;
   len = rgx_sock_ntop(salocal, socklen, text, RGX_SOCKADDR_STRLEN, 1);
-  ls->addr_text.len = len;
-  switch (ls->sockaddr->sa_family) {
+  lsock->addr_text.len = len;
+  switch (lsock->sockaddr->sa_family) {
     case AF_INET:
-      ls->addr_text_max_len = RGX_INET_ADDRSTRLEN;
+      lsock->addr_text_max_len = RGX_INET_ADDRSTRLEN;
       break;
     default:
-      ls->addr_text_max_len = RGX_SOCKADDR_STRLEN;
+      lsock->addr_text_max_len = RGX_SOCKADDR_STRLEN;
   }
-  ls->addr_text.data = rgx_arena_alloc(conf->arena, len);
-  if (ls->addr_text.data == NULL)
+  lsock->addr_text.data = rgx_arena_alloc(conf->arena, len);
+  if (lsock->addr_text.data == NULL)
     return NULL;
-  rgx_memcpy(ls->addr_text.data, text, len);
-  ls->fd = -1;
-  ls->type = SOCK_STREAM;
-  ls->backlog = RGX_LISTEN_BACKLOG;
-  return ls;
+  rgx_memcpy(lsock->addr_text.data, text, len);
+  lsock->fd = -1;
+  lsock->type = SOCK_STREAM;
+  lsock->backlog = RGX_LISTEN_BACKLOG;
+  return lsock;
 }
 
 rgx_int_t
@@ -52,8 +52,22 @@ rgx_open_listening_sockets(rgx_cycle_t *cycle)
     for (i = 0; i < cycle->listening.nelts; i++) {
       if (listenfds[i].ignore)
         continue;
-      if (listenfds[i].fd != -1 || !listenfds[i].change_protocol)
-        continue; //TODO: listenfds[i].add_reuseport
+      if (listenfds[i].add_reuseport) {
+        reuseport = 1;
+        setopt = setsockopt(
+          listenfds[i].fd,
+          SOL_SOCKET,
+          SO_REUSEPORT,
+          (const void *) &reuseport,
+          sizeof(int)
+        );
+        if (setopt == -1) {
+          rgx_log_error("rgx_open_listening_sockets: SO_REUSEPORT failed!");
+          return RGX_ERROR;
+        }
+      }
+      if (listenfds[i].fd != -1)
+        continue;
       sockfd = socket(
         listenfds[i].sockaddr->sa_family,
         listenfds[i].type,
@@ -79,7 +93,7 @@ rgx_open_listening_sockets(rgx_cycle_t *cycle)
           return RGX_ERROR;
         }
       }
-      if (listenfds[i].reuseport || listenfds[i].change_protocol) {
+      if (listenfds[i].reuseport) {
         reuseport = 1;
         setopt = setsockopt(
           sockfd,
@@ -111,20 +125,20 @@ rgx_open_listening_sockets(rgx_cycle_t *cycle)
         failed = 1;
         continue;
       }
-    }
-    if (listen(sockfd, listenfds[i].backlog) == -1) {
-      err = rgx_socket_errno;
-      if (close(sockfd) == -1)
-        rgx_log_error("rgx_open_listening_sockets: close() failed");
-      if (err != RGX_EADDRINUSE) {
-        rgx_log_error("rgx_open_listening_sockets: bind() failed");
-        return RGX_ERROR;
+      if (listen(sockfd, listenfds[i].backlog) == -1) {
+        err = rgx_socket_errno;
+        if (close(sockfd) == -1)
+          rgx_log_error("rgx_open_listening_sockets: close() failed");
+        if (err != RGX_EADDRINUSE) {
+          rgx_log_error("rgx_open_listening_sockets: bind() failed");
+          return RGX_ERROR;
+        }
+        failed = 1;
+        continue;
       }
-      failed = 1;
-      continue;
+      listenfds[i].listen = 1;
+      listenfds[i].fd = sockfd;
     }
-    listenfds[i].listen = 1;
-    listenfds[i].fd = sockfd;
     if (!failed)
       break;
     rgx_log_error(

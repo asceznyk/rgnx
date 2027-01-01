@@ -24,7 +24,6 @@ struct rgx_listening_s {
   unsigned ignore:1;
   unsigned reuseport:1;
   unsigned add_reuseport:1;
-  unsigned change_protocol:1;
 };
 
 struct rgx_connection_s {

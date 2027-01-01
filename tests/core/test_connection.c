@@ -11,7 +11,7 @@ init_listening_test(
   rgx_memzero(conf, sizeof(rgx_conf_state_t));
   conf->arena = *arena;
   conf->cycle = cycle;
-  assert(rgx_array_init(&cycle->listening, *arena, 1, sizeof(rgx_listening_t)) == RGX_OK);
+  assert(rgx_array_init(&cycle->listening, *arena, 10, sizeof(rgx_listening_t)) == RGX_OK);
 }
 
 static void
@@ -105,12 +105,94 @@ test_create_listening_array_growth(void)
   puts("test_create_listening_array_growth: SUCCESS");
 }
 
+static void
+test_open_listening_socket(void)
+{
+  rgx_arena_t *arena;
+  rgx_cycle_t cycle;
+  rgx_conf_state_t conf;
+  init_listening_test(&arena, &cycle, &conf);
+  struct sockaddr_in sin = {0};
+  sin.sin_family = AF_INET;
+  sin.sin_port = htons(0);
+  assert(inet_pton(AF_INET, "127.0.0.1", &sin.sin_addr) == 1);
+  rgx_listening_t *ls = rgx_create_listening(
+    &conf, (struct sockaddr *) &sin, sizeof(sin)
+  );
+  assert(ls != NULL);
+  rgx_log_debug("test_open_listening_socket: ls = %p", ls);
+  assert(rgx_open_listening_sockets(&cycle) == RGX_OK);
+  assert(ls->listen == 1);
+  assert(ls->fd != -1);
+  int flags = fcntl(ls->fd, F_GETFL);
+  assert(flags != -1);
+  assert(flags & O_NONBLOCK);
+  int reuseaddr = 0;
+  socklen_t optlen = sizeof(reuseaddr);
+  assert(getsockopt(ls->fd, SOL_SOCKET, SO_REUSEADDR, &reuseaddr, &optlen) == 0);
+  assert(reuseaddr == 1);
+  int accepting = 0;
+  optlen = sizeof(accepting);
+  assert(getsockopt(ls->fd, SOL_SOCKET, SO_ACCEPTCONN, &accepting, &optlen) == 0);
+  assert(accepting == 1);
+  struct sockaddr_in actual = {0};
+  socklen_t addrlen = sizeof(actual);
+  assert(getsockname(ls->fd, (struct sockaddr *) &actual, &addrlen) == 0);
+  assert(actual.sin_family == AF_INET);
+  assert(ntohs(actual.sin_port) != 0);
+  close(ls->fd);
+  rgx_arena_destroy(arena);
+  puts("test_open_listening_socket: SUCCESS");
+}
+
+static void
+test_open_listening_multiple_sockets(void)
+{
+  rgx_arena_t *arena;
+  rgx_cycle_t cycle;
+  rgx_conf_state_t conf;
+  init_listening_test(&arena, &cycle, &conf);
+  struct sockaddr_in sin = {0};
+  sin.sin_family = AF_INET;
+  sin.sin_port = htons(0);
+  assert(inet_pton(AF_INET, "127.0.0.1", &sin.sin_addr) == 1);
+  rgx_listening_t *ls1 = rgx_create_listening(
+    &conf, (struct sockaddr *) &sin, sizeof(sin)
+  );
+  rgx_listening_t *ls2 = rgx_create_listening(
+    &conf, (struct sockaddr *) &sin, sizeof(sin)
+  );
+  assert(ls1 != NULL);
+  assert(ls2 != NULL);
+  assert(rgx_open_listening_sockets(&cycle) == RGX_OK);
+  assert(ls1->fd != -1);
+  assert(ls2->fd != -1);
+  assert(ls1->fd != ls2->fd);
+  assert(ls1->listen == 1);
+  assert(ls2->listen == 1);
+  struct sockaddr_in addr1 = {0};
+  struct sockaddr_in addr2 = {0};
+  socklen_t len1 = sizeof(addr1);
+  socklen_t len2 = sizeof(addr2);
+  assert(getsockname(ls1->fd, (struct sockaddr *) &addr1, &len1) == 0);
+  assert(getsockname(ls2->fd, (struct sockaddr *) &addr2, &len2) == 0);
+  assert(ntohs(addr1.sin_port) != 0);
+  assert(ntohs(addr2.sin_port) != 0);
+  assert(ntohs(addr1.sin_port) != ntohs(addr2.sin_port));
+  close(ls1->fd);
+  close(ls2->fd);
+  rgx_arena_destroy(arena);
+  puts("test_open_listening_multiple_sockets: SUCCESS");
+}
+
 int
 main(void)
 {
   test_create_listening_ipv4();
   test_create_listening_multiple();
   test_create_listening_array_growth();
+  test_open_listening_socket();
+  test_open_listening_multiple_sockets();
   puts("main: All listening tests passed!");
   return 0;
 }
